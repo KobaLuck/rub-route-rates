@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
-const input=await fs.readFile('worker/index.js','utf8');
+const telegramPage=await fs.readFile('worker/telegram.html','utf8');
+const telegram=(await fs.readFile('worker/telegram.js','utf8')).replace('__TELEGRAM_PAGE__',()=>JSON.stringify(telegramPage));
+const input=telegram+'\n'+(await fs.readFile('worker/index.js','utf8')).replace("import {telegramRoute,notifyTelegram} from './telegram.js';",'');
 const seed=JSON.parse(await fs.readFile('worker/seed.json','utf8'));
 const page=await fs.readFile('worker/page.html','utf8');
 let widget=await fs.readFile('worker/widget.js','utf8');

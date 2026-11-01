@@ -1,3 +1,4 @@
+import {telegramRoute,notifyTelegram} from './telegram.js';
 const BOOTSTRAP = __SEED__;
 const PAGE = __PAGE__;
 const WIDGET = __WIDGET__;
@@ -25,7 +26,7 @@ function summarize(raw){
   const days=annual.record&&annual.count>=240?365:monthly.record&&monthly.count>=20?30:null;
   if(days){const s=summary[key]['d'+days];opportunities.push({key,days,label:key==='rub'?'1 доллар':key==='rubvnd'?'1 000 донгов':'1 гривна',price:metric(raw.current,key),previousBest:s.best,improvementPercent:s.improvementPercent,count:s.count,preliminary:s.preliminary})}
  }
- return {...raw,summary,stale,opportunities};
+ return {...raw,costs:{rubPerUsd:metric(raw.current,'rub'),rubPerUahViaUsd:metric(raw.current,'rubuah'),rubPer1000VndViaUsd:metric(raw.current,'rubvnd')},summary,stale,opportunities};
 }
 async function read(env){const f=await env.BUCKET?.get('fx/latest.json');return f?await f.json():BOOTSTRAP}
 async function provider(date='latest'){
@@ -94,9 +95,10 @@ async function mcp(request,env){
 }
 export default {async fetch(request,env){
  const path=new URL(request.url).pathname;
+ if(path==='/telegram'||path==='/api/telegram')return telegramRoute(request,env);
  if(path==='/mcp'){if(request.method!=='POST')return json({error:'POST required'},405);if(Number(request.headers.get('content-length')||0)>400000)return json({error:'Too large'},413);return mcp(request,env)}
  if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed'},405);
- if(path==='/api/rates')try{return json(summarize(await automatic(env)))}catch{return json({error:'Курсы временно недоступны'},503)}
+ if(path==='/api/rates')try{const data=summarize(await automatic(env));try{await notifyTelegram(data,env)}catch{}return json(data)}catch{return json({error:'Курсы временно недоступны'},503)}
  if(path==='/widget.js')return new Response(WIDGET,{headers:{'Content-Type':'text/javascript; charset=utf-8','Content-Disposition':'attachment; filename="Kurs.js"','Cache-Control':'public, max-age=300'}});
  if(path==='/'||path==='/index.html')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
  return new Response('Not found',{status:404});

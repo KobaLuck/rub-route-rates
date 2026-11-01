@@ -42,11 +42,11 @@ if (data) {
   label(usd, Number.isFinite(c.rub) ? nf(c.rub, 2) + ' ₽' : '—', 20, '#FFFFFF', true);
   row.addSpacer();
   const uah = row.addStack(); uah.layoutVertically();
-  label(uah, '1 гривна', 10, '#A4B6C4');
+  label(uah, '1 гривна · через $', 10, '#A4B6C4');
   label(uah, Number.isFinite(c.rub / c.uah) ? nf(c.rub / c.uah, 4) + ' ₽' : '—', 20, '#FFFFFF', true);
   row.addSpacer();
   const vnd = row.addStack(); vnd.layoutVertically();
-  label(vnd, '1 000 донгов', 10, '#A4B6C4');
+  label(vnd, '1 000 донгов · через $', 10, '#A4B6C4');
   label(vnd, Number.isFinite(c.rub / c.vnd) ? nf(c.rub / c.vnd * 1000, 4) + ' ₽' : '—', 20, '#FFFFFF', true);
   w.addSpacer(7);
   const age = Date.now() - new Date(data.updatedAt).getTime();

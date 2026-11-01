@@ -1,0 +1,25 @@
+name: Refresh rates and Telegram alerts
+on:
+  schedule:
+    # 10:00 Vietnam time; provider publishes daily observations, not live ticks.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/refresh-rates.yml']
+permissions:
+  contents: read
+concurrency:
+  group: currency-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.repository == 'KobaLuck/rub-route-rates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Refresh public rates; server sends deduplicated alerts
+        env:
+          RATES_URL: https://rub-route-rates.boldmite258.chatgpt.site/api/rates
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 60 "$RATES_URL" -o /tmp/rates.json
+          node -e "const d=require('/tmp/rates.json'); if(!d.current || d.refreshError || d.stale) process.exit(1); console.log('Source date:',d.sourceDate,'; eligible signals:',d.opportunities.length)"

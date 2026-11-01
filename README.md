@@ -96,7 +96,7 @@ GET /api/rates --> R2 snapshot --> cross-rates + comparisons
         +-- cache expired --> Currency API / fallback --> validate --> R2
 ```
 
-Refresh is **request-driven**, not a cron job. An open page checks the server every five minutes; the widget requests hourly refresh, subject to iOS scheduling. The server checks upstream at most hourly per persisted successful refresh. The provider publishes daily data, so an hourly check does not imply hourly market observations.
+Market refresh remains request-driven. A lightweight GitHub Actions workflow requests `/api/rates` daily at 03:00 UTC (10:00 Vietnam), including when the site is closed. It executes ordinary code, with no AI run and no bot token in GitHub. Scheduled GitHub runs can be delayed and public-repository schedules may be disabled after 60 days of inactivity. An open page checks the server every five minutes; the widget requests hourly refresh, subject to iOS scheduling. The server checks upstream at most hourly per persisted successful refresh. The provider publishes daily data, so an hourly check does not imply hourly market observations.
 
 On a new publication, the previous current rate moves into history. A refresh also tries to recover up to five missing historical dates. The bootstrap dataset and previously stored records keep the application useful during an outage. Failed refreshes do not advance the successful-check timestamp.
 
@@ -164,3 +164,20 @@ wrangler.jsonc          Standalone Cloudflare deployment configuration
 Run `npm run check` before sending changes. CI runs the same command on pushes and pull requests. Tests do not require a live provider, Cloudflare credentials, or a personal account. Keep public-rate data separate from credentials, account details, and private archives.
 
 Code is licensed under [MIT](LICENSE). Currency API's upstream dataset is published under [CC0-1.0](https://github.com/fawazahmed0/exchange-api/blob/main/LICENSE).
+
+
+## Telegram alerts
+
+Owner setup: [`/telegram`](https://rub-route-rates.boldmite258.chatgpt.site/telegram). Sign in using the Site owner's ChatGPT account. Enter the token for `@its_alrightbot`, open its pairing link and press Start, find the private chat ID, then save and send an explicit test. Existing webhooks are preserved; if one is set, supply the private chat ID manually. The server does not host a Telegram polling process or take over incoming bot commands.
+
+The Worker sends a price, currency route, comparison period, previous minimum, percentage improvement, source date, and a button opening the selected chart. All alerts use **RUB costs**: 1 USD, 1 UAH via USD, or 1,000 VND via USD. Fees and P2P spreads are excluded. There is no screenshot attachment; the button opens the interactive chart.
+
+Bot configuration is encrypted with AES-256-GCM in private R2 objects. `TELEGRAM_CONFIG_KEY` is a 32-byte base64 runtime secret, configured in the hosting platform; keep it stable to retain access to saved configuration. Neither the token nor chat ID enters the public rates API. Setup routes require server-verified owner identity and same-origin POST requests. For standalone hosting, provide a trusted identity gateway before enabling owner routes; never trust identity headers from the public internet.
+
+R2 conditional writes claim each recipient/source-date/currency delivery before sending, preventing concurrent page and schedule requests from duplicating it. Definite transient Telegram rejections retry at most three times, at least one hour apart. An ambiguous network failure or interrupted delivery is not automatically retried, because Telegram `sendMessage` has no idempotency key: a rare lost alert is preferable to repeated messages. Disabling alerts is available on the same owner page.
+
+The schedule is `.github/workflows/refresh-rates.yml`; it can also be run with **Actions → Refresh rates and Telegram alerts → Run workflow**. Exact delivery time is not guaranteed. The server also checks eligible signals when the website or widget requests rates. No Codex automation is created.
+
+### Cross-rate API fields
+
+`current` preserves the provider's raw units per USD for compatibility. Use `costs.rubPerUsd`, `costs.rubPerUahViaUsd`, and `costs.rubPer1000VndViaUsd` for the amounts shown to the user. Raw USD/UAH and USD/VND series are no longer selectable as the main dashboard graph.
