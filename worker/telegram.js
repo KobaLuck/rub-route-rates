@@ -1,5 +1,5 @@
 // Private bot configuration and delivery ledger never enter the public rates API.
-const TG_SITE='https://rub-route-rates.boldmite258.chatgpt.site';
+const TG_SITE='https://rub-route-rates.lol-ru-xex.chatgpt.site';
 const TG_BOT='its_alrightbot';
 const TG_CONFIG='private/telegram/config.json';
 const tgJson=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});

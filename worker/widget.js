@@ -1,5 +1,5 @@
 // Курс · Scriptable. Добавьте средний виджет и выберите этот скрипт.
-const BASE = 'https://rub-route-rates.boldmite258.chatgpt.site';
+const BASE = 'https://rub-route-rates.lol-ru-xex.chatgpt.site';
 const fm = FileManager.local();
 const cache = fm.joinPath(fm.cacheDirectory(), 'rub-route-rates-v1.json');
 let data, offline = false;

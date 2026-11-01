@@ -5,7 +5,7 @@
 
 **See how many rubles a dollar, a hryvnia, or 1,000 Vietnamese dong cost — with daily FX data, historical charts, and an iPhone widget.**
 
-[Live dashboard](https://rub-route-rates.boldmite258.chatgpt.site) · [JSON API](https://rub-route-rates.boldmite258.chatgpt.site/api/rates) · [Scriptable widget](https://rub-route-rates.boldmite258.chatgpt.site/#install)
+[Live dashboard](https://rub-route-rates.lol-ru-xex.chatgpt.site) · [JSON API](https://rub-route-rates.lol-ru-xex.chatgpt.site/api/rates) · [Scriptable widget](https://rub-route-rates.lol-ru-xex.chatgpt.site/#install)
 
 The interface is in Russian. Rates are fetched by the server, without an AI agent or an always-on personal computer. The project runs on Cloudflare Workers and keeps its latest snapshot and historical observations in R2.
 
@@ -168,7 +168,7 @@ Code is licensed under [MIT](LICENSE). Currency API's upstream dataset is publis
 
 ## Telegram alerts
 
-Owner setup: [`/telegram`](https://rub-route-rates.boldmite258.chatgpt.site/telegram). Sign in using the Site owner's ChatGPT account. Enter the token for `@its_alrightbot`, open its pairing link and press Start, find the private chat ID, then save and send an explicit test. Existing webhooks are preserved; if one is set, supply the private chat ID manually. The server does not host a Telegram polling process or take over incoming bot commands.
+Owner setup: [`/telegram`](https://rub-route-rates.lol-ru-xex.chatgpt.site/telegram). Sign in using the Site owner's ChatGPT account. Enter the token for `@its_alrightbot`, open its pairing link and press Start, find the private chat ID, then save and send an explicit test. Existing webhooks are preserved; if one is set, supply the private chat ID manually. The server does not host a Telegram polling process or take over incoming bot commands.
 
 The Worker sends a price, currency route, comparison period, previous minimum, percentage improvement, source date, and a button opening the selected chart. All alerts use **RUB costs**: 1 USD, 1 UAH via USD, or 1,000 VND via USD. Fees and P2P spreads are excluded. There is no screenshot attachment; the button opens the interactive chart.
 

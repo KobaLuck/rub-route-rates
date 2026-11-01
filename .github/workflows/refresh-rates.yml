@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Refresh public rates; server sends deduplicated alerts
         env:
-          RATES_URL: https://rub-route-rates.boldmite258.chatgpt.site/api/rates
+          RATES_URL: https://rub-route-rates.lol-ru-xex.chatgpt.site/api/rates
         run: |
-          curl --fail --silent --show-error --retry 2 --max-time 60 "$RATES_URL" -o /tmp/rates.json
+          curl --location --fail --silent --show-error --retry 2 --max-time 60 "$RATES_URL" -o /tmp/rates.json
           node -e "const d=require('/tmp/rates.json'); if(!d.current || d.refreshError || d.stale) process.exit(1); console.log('Source date:',d.sourceDate,'; eligible signals:',d.opportunities.length)"
