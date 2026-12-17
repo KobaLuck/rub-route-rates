@@ -15,11 +15,48 @@ jobs:
   refresh:
     if: github.repository == 'KobaLuck/rub-route-rates'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Refresh public rates; server sends deduplicated alerts
         env:
           RATES_URL: https://rub-route-rates.lol-ru-xex.chatgpt.site/api/rates
         run: |
-          curl --location --fail --silent --show-error --retry 2 --max-time 60 "$RATES_URL" -o /tmp/rates.json
-          node -e "const d=require('/tmp/rates.json'); if(!d.current || d.refreshError || d.stale) process.exit(1); console.log('Source date:',d.sourceDate,'; eligible signals:',d.opportunities.length)"
+          rates_file="$(mktemp)"
+          for attempt in 1 2 3; do
+            echo "Rate check attempt $attempt/3"
+            if curl --location --fail --silent --show-error --connect-timeout 10 --max-time 35 "$RATES_URL" -o "$rates_file" &&
+              node --input-type=commonjs - "$rates_file" <<'NODE'
+          const fs = require('node:fs');
+          let data;
+          try {
+            data = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          } catch {
+            console.error('The rates API did not return valid JSON.');
+            process.exit(1);
+          }
+          const date = data?.sourceDate || 'unknown';
+          if (data?.refreshError) {
+            console.error('Rates provider refresh failed. Last available quote:', date, data.refreshError);
+            process.exit(1);
+          }
+          if (data?.stale === true) {
+            console.error('The rates API reported stale quotes. Last available quote:', date);
+            process.exit(1);
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+              !['rub', 'vnd', 'uah'].every(key => Number.isFinite(data?.current?.[key]) && data.current[key] > 0) ||
+              !Array.isArray(data?.opportunities)) {
+            console.error('The rates API response is missing valid quotes or signals.');
+            process.exit(1);
+          }
+          console.log('Source date:', date, '| Eligible signals:', data.opportunities.length);
+          NODE
+            then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep "$((attempt * 15))"
+            fi
+          done
+          echo "::error::Could not verify fresh currency rates after three attempts. See the errors above."
+          exit 1
